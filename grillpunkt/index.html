@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eating Out</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN-TOKENS — globale Variablen
+   Schriftarten, Farben und Abstände hier zentral anpassen.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --font-display:   Helvetica;
+  --font-body:      Helvetica;
+
+  --size-xs:    0.75rem;
+  --size-sm:    0.875rem;
+  --size-base:  1rem;
+  --size-md:    1.125rem;
+  --size-lg:    1.5rem;
+  --size-xl:    2rem;
+  --size-2xl:   3rem;
+  --size-3xl:   4.5rem;
+
+  --color-bg:      #ffffff;
+  --color-surface: #ffffff;
+  --color-text:    #000000;
+  --color-muted:   #000000;
+  --color-line:    #000000;
+  --color-accent:  #000000;
+
+  --header-height: 56px;
+  --space-article: 7rem;
+  --gutter:        clamp(1.25rem, 5vw, 3rem);
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html  { scroll-behavior: smooth; font-size: 16px; }
+body  { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-weight: 300; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+
+/* ── Header ────────────────────────────────────────────────── */
+#site-header {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--header-height);
+  background: rgba(249,248,246,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-line);
+}
+.header-inner { display: flex; align-items: center; height: 100%; gap: 2rem; padding: 0 var(--gutter); }
+.site-title   { font-family: var(--font-display); font-size: var(--size-md); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+.nav-scroll { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-scroll a {
+  flex-shrink: 0; padding: 0 1.25rem; height: var(--header-height);
+  display: flex; align-items: center;
+  font-size: var(--size-sm); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-scroll a:hover, .nav-scroll a.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+
+/* ── Artikel-Container ─────────────────────────────────────── */
+#articles-container { padding-top: 5rem; padding-bottom: 8rem; }
+
+/* ── Artikel Basis ─────────────────────────────────────────── */
+.article {
+  --article-bg:           var(--color-surface);
+  --article-text:         var(--color-text);
+  --article-accent:       var(--color-accent);
+  --article-muted:        var(--color-muted);
+  --article-heading-font: var(--font-display);
+  --article-body-font:    var(--font-body);
+
+  background: var(--article-bg);
+  color: var(--article-text);
+  font-family: var(--article-body-font);
+  margin-bottom: var(--space-article);
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+.article-content { max-width: 680px; margin: 0 auto; padding: 12rem var(--gutter); }
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.article-hero { width: 100%; aspect-ratio: 16/7; overflow: hidden; }
+.article-hero img, .article-hero video { width: 100%; height: 100%; object-fit: cover; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BLOCK-TYPEN
+   ─────────────────────────────────────────────────────────────
+   .block-kicker         Kleiner Text über dem Titel
+   .block-headline       Großer Artikeltitel
+   .block-intro          Einleitungstext (größer)
+   .block-text           Normaler Absatz
+   .block-quote          Hervorgehobenes Zitat
+   .block-divider        Trennlinie
+   .block-caption        Bild- / Videounterschrift
+
+   .block-image-full     Bild — Rand-zu-Rand
+   .block-image-wide     Bild — breiter als Textspalte
+   .block-image-text     Bild — in der Textspalte
+
+   .block-video-full     Video — volle Breite
+   .block-video-inline   Video — in der Textspalte
+
+   .block-columns        Zwei-Spalten-Layout
+   .article-hero         Hero-Bild ganz oben im Artikel
+═══════════════════════════════════════════════════════════════ */
+
+.block-kicker {
+  font-size: var(--size-xs); font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--article-accent); margin-bottom: 0.75rem;
+}
+.block-headline {
+  font-family: var(--article-heading-font);
+  font-size: clamp(var(--size-xl), 5vw, var(--size-3xl));
+  font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.5rem;
+}
+.block-headline em { font-style: italic; font-weight: 400; }
+.block-intro  { font-size: var(--size-md); font-weight: 400; line-height: 1.7; opacity: 0.85; margin-bottom: 2rem; }
+.block-text   { font-size: var(--size-base); line-height: 1.75; margin-bottom: 1.5rem; }
+.block-quote  {
+  font-family: var(--article-heading-font);
+  font-size: clamp(var(--size-lg), 3vw, var(--size-xl));
+  font-style: italic; font-weight: 400; line-height: 1.35;
+  color: var(--article-accent);
+  border-left: 3px solid var(--article-accent);
+  padding: 0.5rem 0 0.5rem 1.5rem; margin: 2.5rem 0;
+}
+.block-caption  { font-size: var(--size-xs); letter-spacing: 0.04em; color: var(--article-muted); margin-top: 0.5rem; padding: 0 var(--gutter); }
+.block-divider  { border: none; border-top: 1px solid var(--color-line); margin: 3rem auto; width: 120px; }
+
+/* Bilder */
+.block-image-full  { overflow: hidden; }
+.block-image-full img { width: 100%; height: auto; display: block; }
+.block-image-wide  { margin: 2rem calc(-1 * var(--gutter)); overflow: hidden; }
+.block-image-wide img { width: 100%; height: auto; display: block; }
+.block-image-text  { margin: 2rem 0; overflow: hidden; }
+.block-image-text img { width: 100%; height: auto; display: block; }
+
+/* Rand-zu-Rand aus Textspalte heraus */
+.article-content .block-image-full { margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); }
+@supports (width: 100dvw) {
+  .article-content .block-image-full {
+    --bleed: calc((100dvw - 680px) / 2 + var(--gutter));
+    margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed)); width: 100dvw;
+  }
+}
+
+/* Videos */
+.block-video-full   { width: 100%; overflow: hidden; background: #000; }
+.block-video-inline { margin: 2rem 0; overflow: hidden; }
+.block-video-full .video-wrapper,
+.block-video-inline .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+.block-video-full .video-wrapper video,
+.block-video-full .video-wrapper iframe,
+.block-video-inline .video-wrapper video,
+.block-video-inline .video-wrapper iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.block-video-full + .block-caption,
+.block-video-inline + .block-caption { margin-top: 0.5rem; }
+
+/* Spalten */
+.block-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0; }
+@media (max-width: 600px) { .block-columns { grid-template-columns: 1fr; } }
+
+/* Einblend-Animation */
+@media (prefers-reduced-motion: no-preference) {
+  .article { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+  .article.visible { opacity: 1; transform: none; }
+}
+
+/* Ticker */
+.nav-ticker { overflow: hidden; flex: 1; min-width: 0; mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); }
+.nav-ticker-track { display: flex; width: max-content; animation: nav-ticker 45s linear infinite; }
+.nav-ticker:hover .nav-ticker-track { animation-play-state: paused; }
+.nav-ticker-track a { flex-shrink: 0; padding: 0 1.5rem; height: var(--header-height); display: flex; align-items: center; font-size: var(--size-sm); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); white-space: nowrap; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.nav-ticker-track a:hover, .nav-ticker-track a.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+@keyframes nav-ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+#site-header { overflow: hidden; }</style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="header-inner">
+    <a href="../" class="site-title">Eating Out</a>
+    <div class="nav-ticker"><div class="nav-ticker-track" id="main-nav"><a href="../complete-compact-kitchen/">Complete Compact Kitchen</a><a href="../palo/">PALO</a><a href="../turn/">Turn</a><a href="../falta/">Falta</a><a href="../mittendrin/">MITTENDRIN</a><a href="../glutcase/">GlutCASE</a><a href="../thea/">THEA</a><a href="../cove/">COVE</a><a href="../flaschenbaum/">Flaschenbaum</a><a href="../packnique/">PACKNIQUE//01</a><a href="../nom/">nom</a><a href="../grillpunkt/">GrillPunkt</a><a href="../kochkonstruktion-aero/">Kochkonstruktion AERO</a><a href="../alima-wassermann/">All round</a><a href="../complete-compact-kitchen/">Complete Compact Kitchen</a><a href="../palo/">PALO</a><a href="../turn/">Turn</a><a href="../falta/">Falta</a><a href="../mittendrin/">MITTENDRIN</a><a href="../glutcase/">GlutCASE</a><a href="../thea/">THEA</a><a href="../cove/">COVE</a><a href="../flaschenbaum/">Flaschenbaum</a><a href="../packnique/">PACKNIQUE//01</a><a href="../nom/">nom</a><a href="../grillpunkt/">GrillPunkt</a><a href="../kochkonstruktion-aero/">Kochkonstruktion AERO</a><a href="../alima-wassermann/">All round</a></div></div>
+  </div>
+</header>
+
+<main id="articles-container"></main>
+
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ARTIKEL
+   ─────────────────────────────────────────────────────────────
+   Jeden Artikel als Objekt im ARTICLES-Array eintragen.
+   Reihenfolge im Array = Reihenfolge auf der Seite.
+
+   Pflichtfelder:
+     id      → Anker-ID, erscheint in der Navigation
+     title   → Anzeigename im Header
+     render  → Funktion, die den HTML-Inhalt zurückgibt
+
+   Neuen Artikel hinzufügen:
+     1. Objekt ans Ende des Arrays kopieren und anpassen
+     2. Im style-Block Farben/Schriften für diesen Artikel setzen
+     3. Inhaltsblöcke (block-headline, block-text, …) befüllen
+
+   Bilder:  <img src="assets/images/dateiname.jpg" alt="…">
+   Videos:  <video src="assets/videos/dateiname.mp4" controls>
+   YouTube: <iframe src="https://www.youtube.com/embed/VIDEO_ID" …>
+═══════════════════════════════════════════════════════════════ */
+
+const ARTICLES = [
+
+
+  
+  {
+    id:    'Schanet',
+    title: 'GrillPunkt',
+    render: () => `
+
+      <div style="
+        --article-bg:     #000000;
+        --article-accent: #000000;
+      ">
+        <div class="article-content">
+
+          <p class="block-kicker">Schanet Baumann</p>
+
+          <h2 class="block-headline">
+            GrillPunkt 
+          </h2>
+
+          <p class="block-intro">
+            Die intelligente Grillstation wurde entwickelt, um das gemeinsame Essen im öffentlichen Raum neu zu denken. Sie verbindet zeitgemäßes Design mit digitaler Funktionalität und schafft einen Ort, an dem Begegnung, Genuss und Komfort aufeinandertreffen. Ob im Park, am See oder auf urbanen Freiflächen – die Grillstation ermöglicht spontane wie geplante Zusammenkünfte ohne organisatorischen Aufwand.
+
+           </p>
+           <img src="assets/images/Intro.jpg" alt="…">
+           </p>
+
+
+           <p class="block-text">
+            
+           </p>
+
+          <p class="block-text">
+            Über eine benutzerfreundliche App lässt sich die Grillstation bequem öffnen und im Voraus reservieren. Dies garantiert Planungssicherheit und verhindert Nutzungskonflikte. Nach erfolgreicher Buchung erhalten Nutzer*innen Zugriff auf alle integrierten Funktionen – einfach, schnell und intuitiv. Die digitale Steuerung sorgt zudem für eine effiziente Verwaltung und nachhaltige Nutzung der Anlage.
+          
+           </p>
+            <img src="assets/images/App.jpg" alt="…">
+           </p>
+
+
+           <p class="block-text">
+           
+
+            </p>
+
+          <p class="block-text">
+          
+          Dank integrierter Solarpaneele arbeitet die Grillstation energieautark. Die gewonnene Energie wird genutzt, um die Schließmechanismen zu betreiben und die kontinuierliche Verbindung zur App sicherzustellen. Dieses nachhaltige Energiekonzept macht die Station unabhängig von externer Infrastruktur und unterstreicht den ökologischen Anspruch des Projekts.
+
+           </p>
+            <img src="assets/images/Stromversorgung.jpg" alt="…">
+           </p>
+
+
+           <p class="block-text">
+           
+
+            </p>
+
+          <p class="block-text">
+          
+          Die organisch geformte Sitz- und Esslandschaft lädt zum Verweilen ein. Sie fördert den sozialen Austausch und schafft eine angenehme Atmosphäre für Gruppen unterschiedlicher Größe. Die offene Gestaltung integriert sich harmonisch in ihre Umgebung und macht die Grillstation zu einem attraktiven Treffpunkt.
+
+</p>
+            <img src="assets/images/Sammelpunkt.jpg" alt="…">
+           </p>
+
+
+           <p class="block-text">
+           
+
+            </p>
+        
+
+          <p class="block-text">
+            
+          </p>
+
+        </div>
+      </div>
+
+    `
+  },
+
+  
+
+  /* ── WEITEREN ARTIKEL HINZUFÜGEN ────────────────────────────
+  {
+    id:    'neues-projekt',
+    title: 'Neues Projekt',
+    render: () => `
+
+      <div style="
+        --article-bg:     #000000;
+        --article-accent: #000000;
+      ">
+        <div class="article-content">
+
+          <p class="block-kicker">Kategorie · Jahr</p>
+          <h2 class="block-headline">Titel</h2>
+          <p class="block-intro">Einleitungstext</p>
+          <p class="block-text">Fließtext</p>
+
+        </div>
+      </div>
+
+    `
+  },
+  ─────────────────────────────────────────────────────────── */
+
+
+];
+
+
+/* ═══════════════════════════════════════════════════════════════
+   LOADER — nicht bearbeiten
+═══════════════════════════════════════════════════════════════ */
+(function () {
+  const container = document.getElementById('articles-container');
+  const nav       = document.getElementById('main-nav');
+
+  ARTICLES.forEach(a => {
+    const link = document.createElement('a');
+    link.href = `#${a.id}`;
+    link.textContent = a.title;
+    nav.appendChild(link);
+
+    const article = document.createElement('article');
+    article.className = 'article';
+    article.id        = a.id;
+    article.innerHTML = a.render();
+    container.appendChild(article);
+  });
+
+  const fadeObs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); fadeObs.unobserve(e.target); }
+    }),
+    { threshold: 0.06 }
+  );
+  document.querySelectorAll('.article').forEach(a => fadeObs.observe(a));
+
+  const navLinks = nav.querySelectorAll('a');
+  const activeObs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = nav.querySelector(`a[href="#${e.target.id}"]`);
+      if (active) {
+        active.classList.add('active');
+        active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      }
+    }),
+    { rootMargin: `-${getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim() || '56px'} 0px -60% 0px` }
+  );
+  document.querySelectorAll('.article').forEach(a => activeObs.observe(a));
+})();
+</script>
+
+<script>(function(){ var n=document.getElementById("main-nav"); if(n) n.querySelectorAll("a[href^='#']").forEach(function(a){a.remove();}); })();</script>
+<script>(function(){ var links=document.querySelectorAll("#main-nav a"); var path=window.location.pathname; links.forEach(function(a){ if(path.includes(a.getAttribute("href").replace("../","").replace("/","").replace(".html",""))) a.classList.add("active"); }); })();</script>
+<script>(function(){ var nav=document.querySelector(".nav-ticker"); if(!nav) return; var isDown=false,startX,scrollLeft; nav.style.cursor="grab"; nav.addEventListener("mousedown",function(e){ isDown=true; startX=e.pageX-nav.offsetLeft; scrollLeft=nav.scrollLeft; nav.style.cursor="grabbing"; e.preventDefault(); }); window.addEventListener("mouseup",function(){ isDown=false; nav.style.cursor="grab"; }); window.addEventListener("mousemove",function(e){ if(!isDown) return; nav.scrollLeft=scrollLeft-(e.pageX-nav.offsetLeft-startX); }); })();</script>
+
+</body>
+</html>
+
+
+
+

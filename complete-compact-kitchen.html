@@ -1,0 +1,454 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Complete Compact Kitchen — Michael Woermann</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffffff'/><rect x='8' y='8' width='16' height='16' fill='none' stroke='%23000000' stroke-width='1.5'/></svg>">
+  <style>
+:root {
+  --font-display:   'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body:      'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --size-xs:    0.75rem;
+  --size-sm:    0.875rem;
+  --size-base:  1rem;
+  --size-md:    1.125rem;
+  --size-lg:    1.5rem;
+  --size-xl:    2rem;
+  --size-2xl:   3rem;
+  --size-3xl:   4.5rem;
+  --color-bg:      #ffffff;
+  --color-surface: #f7f7f7;
+  --color-text:    #000000;
+  --color-muted:   #000000;
+  --color-line:    #000000;
+  --color-accent:  #000000;
+  --header-height: 56px;
+  --space-article: 7rem;
+  --gutter:        clamp(1.25rem, 5vw, 3rem);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html  { scroll-behavior: smooth; font-size: 16px; }
+body  { background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-weight: 300; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+
+#site-header {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--header-height);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-line);
+}
+.header-inner { display: flex; align-items: center; height: 100%; gap: 2rem; padding: 0 var(--gutter); }
+.site-title   { font-family: var(--font-display); font-size: var(--size-md); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.nav-scroll { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-scroll a {
+  flex-shrink: 0; padding: 0 1.25rem; height: var(--header-height);
+  display: flex; align-items: center;
+  font-size: var(--size-sm); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-scroll a:hover, .nav-scroll a.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+
+/* 3D Viewer */
+#viewer-section {
+  position: relative; width: 100%; height: 100svh;
+  background: var(--color-surface); overflow: hidden;
+}
+#viewer-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.viewer-label {
+  position: absolute; bottom: 28px; left: 28px;
+  font-size: var(--size-xs); font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase;
+  color: #888; pointer-events: none; user-select: none;
+}
+#model-counter {
+  position: absolute; bottom: 28px; right: 28px;
+  font-size: var(--size-xs); font-weight: 400; letter-spacing: 0.18em;
+  color: #888; pointer-events: none; user-select: none;
+}
+#model-transition-overlay {
+  position: absolute; inset: 0; background: var(--color-surface);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 5;
+}
+#viewer-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; z-index: 4;
+}
+#viewer-loading span {
+  font-size: var(--size-xs); font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase; color: #aaa;
+}
+
+/* Article */
+#articles-container { padding-top: 5rem; padding-bottom: 8rem; }
+.article {
+  background: var(--color-bg); color: var(--color-text);
+  font-family: var(--font-body);
+  margin-bottom: var(--space-article);
+}
+.article-content { max-width: 680px; margin: 0 auto; padding: 6rem var(--gutter) 0; }
+
+/* Block types */
+.block-kicker {
+  font-size: var(--size-xs); font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.75rem;
+}
+.block-headline {
+  font-family: var(--font-display);
+  font-size: clamp(var(--size-xl), 5vw, var(--size-3xl));
+  font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.5rem;
+}
+.block-divider  { border: none; border-top: 1px solid var(--color-line); margin: 3rem auto; width: 120px; }
+.block-intro  { font-size: var(--size-md); font-weight: 400; line-height: 1.7; opacity: 0.85; margin-bottom: 2rem; }
+.block-text   { font-size: var(--size-base); line-height: 1.75; margin-bottom: 1.5rem; }
+.block-text:last-child { margin-bottom: 0; }
+
+/* Full-bleed images */
+.block-image-full { overflow: hidden; margin: 3rem 0 0; }
+.block-image-full img { width: 100%; height: auto; display: block; }
+.article-content .block-image-full {
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+  width: calc(100% + 2 * var(--gutter));
+}
+@supports (width: 100dvw) {
+  .article-content .block-image-full {
+    --bleed: calc((100dvw - 680px) / 2 + var(--gutter));
+    margin-left: calc(-1 * var(--bleed));
+    margin-right: calc(-1 * var(--bleed));
+    width: 100dvw;
+  }
+}
+
+/* Carousel inside full-bleed */
+.carousel-track {
+  display: flex; overflow-x: scroll; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; cursor: pointer;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-slide { flex: 0 0 100%; scroll-snap-align: start; }
+.carousel-slide img { display: block; width: 100%; height: auto; }
+.carousel-dots { display: flex; justify-content: center; gap: 8px; padding: 16px 0; }
+.carousel-dot { width: 5px; height: 5px; border-radius: 50%; background: #ccc; border: none; padding: 0; cursor: pointer; transition: background 0.2s; }
+.carousel-dot.active { background: var(--color-text); }
+
+/* Footer */
+footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--color-line); max-width: 680px; margin: 0 auto; }
+.footer-text { font-size: var(--size-xs); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #888; }
+
+/* Fade in */
+@media (prefers-reduced-motion: no-preference) {
+  .article { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.45s ease; }
+  .article.visible { opacity: 1; transform: none; }
+}
+  
+/* Ticker */
+.nav-ticker { overflow: hidden; flex: 1; mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); }
+.nav-ticker-track { display: flex; width: max-content; animation: nav-ticker 45s linear infinite; }
+.nav-ticker:hover .nav-ticker-track { animation-play-state: paused; }
+.nav-ticker-track a {
+  flex-shrink: 0; padding: 0 1.5rem; height: var(--header-height);
+  display: flex; align-items: center;
+  font-size: var(--size-sm); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-muted); white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-ticker-track a:hover, .nav-ticker-track a.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+@keyframes nav-ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}</style>
+</head>
+<body>
+
+  <header id="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-title">Eating Out</a>
+      <div class="nav-ticker"><div class="nav-ticker-track" id="main-nav">      <a href="complete-compact-kitchen.html">Complete Compact Kitchen</a>
+      <a href="palo/">PALO</a>
+      <a href="turn/">Turn</a>
+      <a href="falta/">Falta</a>
+      <a href="mittendrin/">MITTENDRIN</a>
+      <a href="glutcase/">GlutCASE</a>
+      <a href="thea/">THEA</a>
+      <a href="cove/">COVE</a>
+      <a href="flaschenbaum/">Flaschenbaum</a>
+      <a href="packnique/">PACKNIQUE//01</a>
+      <a href="nom/">nom</a>
+      <a href="grillpunkt/">GrillPunkt</a><a href="alima-wassermann/">All round</a>      <a href="complete-compact-kitchen.html">Complete Compact Kitchen</a>
+      <a href="palo/">PALO</a>
+      <a href="turn/">Turn</a>
+      <a href="falta/">Falta</a>
+      <a href="mittendrin/">MITTENDRIN</a>
+      <a href="glutcase/">GlutCASE</a>
+      <a href="thea/">THEA</a>
+      <a href="cove/">COVE</a>
+      <a href="flaschenbaum/">Flaschenbaum</a>
+      <a href="packnique/">PACKNIQUE//01</a>
+      <a href="nom/">nom</a>
+      <a href="grillpunkt/">GrillPunkt</a><a href="alima-wassermann/">All round</a>    </div></div>
+    </div>
+  </header>
+
+  <!-- 3D Viewer -->
+  <section id="viewer-section">
+    <canvas id="viewer-canvas"></canvas>
+    <div id="model-transition-overlay" aria-hidden="true"></div>
+    <div id="viewer-loading" aria-hidden="true"><span>Loading</span></div>
+    <span class="viewer-label">drag &nbsp;&middot;&nbsp; tap to cycle</span>
+    <span id="model-counter" aria-live="polite">&#8212; / 4</span>
+  </section>
+
+  <main id="articles-container">
+    <article class="article">
+      <div class="article-content">
+
+        <p class="block-kicker">Michael Woermann</p>
+        <h2 class="block-headline">Complete Compact Kitchen</h2>
+
+        <p class="block-intro">
+          The cart combines three functions within a single product. It can be used as a hand cart,
+          a bicycle trailer, or an adjustable work and dining table. Rather than reducing outdoor
+          equipment into increasingly smaller and less practical products, the design focuses on
+          simplifying transport, allowing users to bring full-size equipment wherever it is needed.
+        </p>
+
+        <!-- Full-bleed carousel -->
+        <div id="gallery-wrapper" style="display:none" class="block-image-full">
+          <div class="carousel-track" id="carousel-track">
+            <div class="carousel-slide">
+              <img src="images/450a556d-b1b6-4c41-a992-19abca6438a8.png"
+                   alt="Complete Compact Kitchen — side view, table extended" loading="eager"
+                   onload="document.getElementById('gallery-wrapper').style.display='block'" />
+            </div>
+            <div class="carousel-slide">
+              <img src="images/all_carts_2026-Jul-08_07-04-50AM-000_CustomizedView54382733205.png"
+                   alt="Complete Compact Kitchen — front view" loading="eager" />
+            </div>
+            <div class="carousel-slide">
+              <img src="images/all_carts_2026-Jul-08_07-05-36AM-000_CustomizedView11789180504.png"
+                   alt="Complete Compact Kitchen — three-quarter view" loading="eager" />
+            </div>
+            <div class="carousel-slide">
+              <img src="images/all_carts_2026-Jul-08_07-06-24AM-000_CustomizedView11308439552.png"
+                   alt="Complete Compact Kitchen — transformation sequence" loading="eager" />
+            </div>
+          </div>
+          <div class="carousel-dots" id="carousel-dots">
+            <button class="carousel-dot active" aria-label="Image 1"></button>
+            <button class="carousel-dot" aria-label="Image 2"></button>
+            <button class="carousel-dot" aria-label="Image 3"></button>
+            <button class="carousel-dot" aria-label="Image 4"></button>
+          </div>
+        </div>
+
+        <p class="block-text" style="margin-top:3rem;">
+          The cart accommodates three standard Euro crates, providing a modular storage system that
+          can be packed according to the activity, whether for camping, outdoor cooking, picnics or
+          social gatherings. The frame is constructed from aluminium tubing, creating a lightweight
+          yet rigid structure. A folded stainless steel tray forms the base of the cart, supporting
+          the crates while preventing them from shifting during transport.
+        </p>
+
+        <p class="block-text">
+          The tabletop is manufactured from plywood, providing a durable and repairable work surface
+          that can be used in both the folded and raised positions. In its lower position the table
+          is suited to seated dining with camping chairs, while the extended position provides a
+          comfortable standing height for food preparation.
+        </p>
+
+        <p class="block-text">
+          The tabletop is raised using a parallelogram mechanism, ensuring that it remains level
+          throughout its movement. The bicycle drawbar simultaneously functions as the lifting arm,
+          combining two separate functions into a single component and reducing the overall number
+          of parts. The trailer attaches around the bicycle&#39;s seat tube, requiring no permanent
+          modifications to the bicycle itself.
+        </p>
+
+        <p class="block-text">
+          Twenty-inch BMX wheels were selected for their durability, widespread availability and
+          suitability for bicycle trailer applications. Small elastomer suspension elements improve
+          comfort when travelling over uneven terrain, while integrated handles at both ends of the
+          cart allow it to be carried over obstacles such as stairs. During transport the complete
+          system is secured using a single ratchet strap, creating a simple and reliable locking
+          method.
+        </p>
+
+        <p class="block-text">
+          By integrating transport, storage and food preparation into one product, the design
+          reduces setup time while maintaining the comfort and functionality of full-size outdoor
+          equipment. Instead of adapting the equipment to the journey, the journey is adapted to
+          the equipment.
+        </p>
+
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <p class="footer-text">2026 &nbsp;&middot;&nbsp; HTWD Fakult&auml;t Design</p>
+  </footer>
+
+  <!-- Active nav link -->
+  <script>
+    (function(){
+      var links = document.querySelectorAll('#main-nav a');
+      links.forEach(function(a){
+        if (window.location.pathname.includes('complete-compact-kitchen')) a.classList.add('active');
+      });
+    })();
+  </script>
+
+  <!-- Carousel -->
+  <script>
+    var track = document.getElementById('carousel-track');
+    var dots  = document.querySelectorAll('.carousel-dot');
+    function updateDots() {
+      var idx = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach(function(d, i){ d.classList.toggle('active', i === idx); });
+    }
+    track.addEventListener('scroll', updateDots, { passive: true });
+    dots.forEach(function(dot, i){ dot.addEventListener('click', function(){ track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }); });
+    var dragStartX = 0, dragScrollLeft = 0, isDragging = false, hasDragged = false;
+    track.addEventListener('mousedown', function(e){ isDragging = true; hasDragged = false; dragStartX = e.pageX; dragScrollLeft = track.scrollLeft; track.style.scrollSnapType = 'none'; });
+    window.addEventListener('mousemove', function(e){ if (!isDragging) return; var dx = e.pageX - dragStartX; if (Math.abs(dx) > 4) hasDragged = true; track.scrollLeft = dragScrollLeft - dx; });
+    window.addEventListener('mouseup', function(){
+      if (!isDragging) return; isDragging = false; track.style.scrollSnapType = 'x mandatory';
+      if (hasDragged) { var idx = Math.round(track.scrollLeft / track.clientWidth); track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); }
+      else { var next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % dots.length; track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' }); }
+    });
+    track.addEventListener('click', function(){
+      if (!hasDragged) { var next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % dots.length; track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' }); }
+    });
+  </script>
+
+  <!-- Fade in -->
+  <script>
+    var fadeObs = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('visible'); fadeObs.unobserve(e.target); } }); }, { threshold: 0.06 });
+    document.querySelectorAll('.article').forEach(function(el){ fadeObs.observe(el); });
+  </script>
+
+  <!-- Three.js Viewer -->
+  <script type="module">
+    import * as THREE from './js/three.module.js';
+    import { GLTFLoader }  from './js/GLTFLoader.js';
+    import { DRACOLoader } from './js/DRACOLoader.js';
+
+    const MODELS = ['models/carre pos 1.glb','models/carre pos 2.glb','models/carre pos 3.glb','models/carre pos 4.glb'];
+    const BG_COLOR = 0xf7f7f7;
+    const DRAG_THRESHOLD = 6;
+
+    const section   = document.getElementById('viewer-section');
+    const canvas    = document.getElementById('viewer-canvas');
+    const overlay   = document.getElementById('model-transition-overlay');
+    const counter   = document.getElementById('model-counter');
+    const loadingEl = document.getElementById('viewer-loading');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding      = THREE.sRGBEncoding;
+    renderer.toneMapping         = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(BG_COLOR);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const d1 = new THREE.DirectionalLight(0xffffff, 1.2); d1.position.set(3, 5, 3);   scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xffffff, 0.4); d2.position.set(-3, 2, -2); scene.add(d2);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+    camera.position.set(0, 0.5, 3.5); camera.lookAt(0, 0, 0);
+
+    const groups = new Array(MODELS.length).fill(null);
+    let currentIdx = 0, loadedCount = 0, transitioning = false;
+    const active = () => groups[currentIdx];
+    const setCounter = idx => { if (counter) counter.textContent = (idx + 1) + ' / ' + MODELS.length; };
+
+    const dracoLoader = new DRACOLoader(); dracoLoader.setDecoderPath('draco/');
+    const gltfLoader  = new GLTFLoader();  gltfLoader.setDRACOLoader(dracoLoader);
+
+    MODELS.forEach((path, i) => gltfLoader.load(path, gltf => {
+      const root = gltf.scene;
+      const box  = new THREE.Box3().setFromObject(root);
+      const c    = box.getCenter(new THREE.Vector3());
+      const sz   = box.getSize(new THREE.Vector3());
+      const s    = 2 / Math.max(sz.x, sz.y, sz.z);
+      root.scale.setScalar(s); root.position.sub(c.multiplyScalar(s));
+      const g = new THREE.Group(); g.add(root); g.visible = (i === currentIdx);
+      scene.add(g); groups[i] = g; loadedCount++;
+      if (loadedCount === 1 && i === currentIdx) { if (loadingEl) loadingEl.style.display = 'none'; setCounter(currentIdx); }
+      if (loadedCount === 1 && !groups[currentIdx]) { currentIdx = i; g.visible = true; if (loadingEl) loadingEl.style.display = 'none'; setCounter(currentIdx); }
+    }, undefined, err => console.error('GLTF error:', path, err)));
+
+    function cycleModel() {
+      if (transitioning || loadedCount < 2) return;
+      let next = (currentIdx + 1) % MODELS.length, tries = 0;
+      while (!groups[next] && tries < MODELS.length) { next = (next + 1) % MODELS.length; tries++; }
+      if (!groups[next] || next === currentIdx) return;
+      transitioning = true; overlay.style.opacity = '1';
+      setTimeout(() => {
+        groups[currentIdx].visible = false; groups[currentIdx].rotation.set(0,0,0);
+        currentIdx = next; groups[currentIdx].visible = true; groups[currentIdx].rotation.set(0,0,0);
+        setCounter(currentIdx); rotVelX = rotVelY = 0; autoRotate = true;
+        overlay.style.opacity = '0'; setTimeout(() => { transitioning = false; }, 280);
+      }, 220);
+    }
+
+    let isDragging = false, hasDragged = false, startX = 0, startY = 0, lastX = 0, lastY = 0;
+    let rotVelX = 0, rotVelY = 0, autoRotate = true;
+
+    canvas.addEventListener('pointerdown', e => { isDragging = true; hasDragged = false; autoRotate = false; startX = lastX = e.clientX; startY = lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (!hasDragged && Math.hypot(e.clientX - startX, e.clientY - startY) > DRAG_THRESHOLD) hasDragged = true;
+      if (hasDragged && active()) {
+        rotVelY = dx * 0.012; rotVelX = dy * 0.008;
+        active().rotation.y += rotVelY;
+        active().rotation.x = Math.max(-Math.PI/4, Math.min(Math.PI/4, active().rotation.x + rotVelX));
+      }
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup',     () => { if (isDragging && !hasDragged) cycleModel(); isDragging = false; });
+    canvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+    function onResize() { const w = section.clientWidth, h = section.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+    new ResizeObserver(onResize).observe(section); onResize();
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta(), g = active();
+      if (g) {
+        if (autoRotate) { g.rotation.y += dt * 0.28; g.rotation.x = Math.sin(g.rotation.y * 0.45) * 0.07; }
+        else if (!isDragging) {
+          rotVelX *= 0.90; rotVelY *= 0.90;
+          g.rotation.y += rotVelY;
+          g.rotation.x = Math.max(-Math.PI/4, Math.min(Math.PI/4, g.rotation.x + rotVelX));
+          if (Math.abs(rotVelX) < 0.0003 && Math.abs(rotVelY) < 0.0003) autoRotate = true;
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+<script>
+(function(){
+  var nav = document.querySelector('.nav-scroll');
+  if (!nav) return;
+  var isDown = false, startX, scrollLeft;
+  nav.style.cursor = 'grab';
+  nav.addEventListener('mousedown', function(e){ isDown = true; startX = e.pageX - nav.offsetLeft; scrollLeft = nav.scrollLeft; nav.style.cursor = 'grabbing'; e.preventDefault(); });
+  window.addEventListener('mouseup', function(){ isDown = false; nav.style.cursor = 'grab'; });
+  window.addEventListener('mousemove', function(e){ if (!isDown) return; var x = e.pageX - nav.offsetLeft; nav.scrollLeft = scrollLeft - (x - startX); });
+})();
+</script>
+</body>
+</html>
+
+
+
