@@ -57,7 +57,8 @@ a { color: inherit; text-decoration: none; }
 /* 3D Viewer */
 #viewer-section {
   position: relative; width: 100%;
-  height: calc(100svh - var(--header-height));
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
   background: var(--color-surface); overflow: hidden;
 }
 #viewer-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -152,20 +153,21 @@ footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--color-lin
 }
 @media (max-width: 768px) {
   #scroll-down-btn {
-    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: 24px; left: 50%; margin-left: -22px;
     width: 44px; height: 44px; border-radius: 50%;
-    background: rgba(255,255,255,0.9); border: 1px solid rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.2);
     backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; z-index: 10;
     animation: bounce 2s ease-in-out infinite;
     -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
   }
 }
-#scroll-down-btn svg { display: block; }
+#scroll-down-btn svg { display: block; pointer-events: none; }
 @keyframes bounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50%       { transform: translateX(-50%) translateY(6px); }
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
 }
 
 /* Ticker */
