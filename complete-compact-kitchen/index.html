@@ -145,6 +145,23 @@ footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--color-lin
   .article.visible { opacity: 1; transform: none; }
 }
   
+/* Scroll-down button */
+#scroll-down-btn {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.15);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 10;
+  animation: bounce 2s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+#scroll-down-btn svg { display: block; }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(5px); }
+}
+
 /* Ticker */
 .nav-ticker { overflow: hidden; flex: 1; mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%); }
 .nav-ticker-track { display: flex; width: max-content; animation: nav-ticker 45s linear infinite; }
@@ -201,6 +218,11 @@ footer { padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--color-lin
     <div id="viewer-loading" aria-hidden="true"><span>Loading</span></div>
     <span class="viewer-label">drag &nbsp;&middot;&nbsp; tap to cycle</span>
     <span id="model-counter" aria-live="polite">&#8212; / 4</span>
+    <button id="scroll-down-btn" aria-label="Scroll down" onclick="document.getElementById('articles-container').scrollIntoView({behavior:'smooth'})">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 6l5 5 5-5" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </section>
 
   <main id="articles-container">
